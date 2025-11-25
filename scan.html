@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>ReGo Scanner</title>
+    <style>
+        body {
+            background: #050505;
+            color: #e8e8e8;
+            font-family: "Poppins", sans-serif;
+            text-align: center;
+            padding: 0;
+            margin: 0;
+        }
+
+        h1 {
+            margin-top: 25px;
+            letter-spacing: 1px;
+            font-size: 28px;
+            color: #4BFF88;
+            text-shadow: 0 0 12px rgba(75,255,136,0.5);
+        }
+
+        video {
+            margin-top: 20px;
+            border-radius: 18px;
+            width: 330px;
+            outline: 3px solid #4BFF88;
+            box-shadow: 0 0 20px rgba(75,255,136,0.35);
+        }
+
+        .box {
+            margin-top: 25px;
+            padding: 18px;
+            background: rgba(20,20,20,0.8);
+            width: 330px;
+            margin-inline: auto;
+            border-radius: 14px;
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(80,255,150,0.25);
+            box-shadow: 0 0 25px rgba(0,255,100,0.15);
+        }
+
+        .box h2 {
+            margin: 6px 0;
+            font-weight: 500;
+            color: #4BFF88;
+            text-shadow: 0 0 10px rgba(75,255,136,0.4);
+        }
+
+        button {
+            margin-top: 12px;
+            padding: 10px 20px;
+            background: #4BFF88;
+            color: #000;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: 0.25s;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background: #73ffad;
+            transform: translateY(-2px);
+            box-shadow: 0 0 14px rgba(75,255,136,0.6);
+        }
+        .home-btn {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    padding: 10px 22px;
+    background: linear-gradient(45deg, #8b0000, #ff1a1a);
+    color: white;
+    font-weight: bold;
+    font-size: 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    letter-spacing: 1px;
+    box-shadow: 0 0 15px rgba(255, 0, 0, 0.5);
+    transition: 0.3s ease;
+}
+
+.home-btn:hover {
+    transform: scale(1.08);
+    box-shadow: 0 0 25px rgba(255, 30, 30, 0.7);
+    background: linear-gradient(45deg, #ff0000, #ff4d4d);
+}
+    </style>
+</head>
+<body>
+    <a href="index.html" class="home-btn">HOME</a>
+    <h1>ReGo Waste Scanner</h1>
+
+    <video id="camera" autoplay playsinline></video>
+
+    <div class="box">
+        <h2 id="jenis">Jenis Sampah: -</h2>
+        <h2 id="kredit">Kredit: -</h2>
+        <button onclick="saveScan()">Simpan Riwayat</button>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8/dist/teachablemachine-image.min.js"></script>
+    <script src="./js/scan.js"></script>
+
+</body>
+</html>

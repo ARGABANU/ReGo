@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>GoDrive (Demo)</title>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+  <style>
+    :root{
+      --green: #00AA13;
+      --card-bg: #fff;
+      --glass: rgba(255,255,255,0.95);
+      --shadow: 0 6px 18px rgba(0,0,0,0.15);
+    }
+    html,body{
+      height:100%;
+      margin:0;
+      font-family: Inter, system-ui, Arial, sans-serif;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+    #map{ width:100%; height:100%; }
+
+    /* fixed controls */
+    .loc-btn{
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 9999;
+      background: var(--card-bg);
+      border-radius: 50%;
+      box-shadow: var(--shadow);
+      width:44px; height:44px;
+      display:flex; align-items:center; justify-content:center;
+      cursor:pointer; font-size:20px;
+    }
+
+    .search-box{
+      position: fixed;
+      left: 18px;
+      top: 18px;
+      z-index: 9999;
+      width: calc(100% - 150px);
+      max-width: 520px;
+      background: var(--glass);
+      border-radius: 10px;
+      padding: 8px;
+      box-shadow: var(--shadow);
+      display:flex;
+      gap:8px;
+      align-items:center;
+    }
+    .search-box input{
+      flex:1;
+      border: none;
+      outline:none;
+      font-size:15px;
+      background:transparent;
+      padding:8px;
+    }
+    .suggestions{
+      position: fixed;
+      left: 18px;
+      top: 64px;
+      z-index:9999;
+      max-width:520px;
+      width: calc(100% - 150px);
+      background: white;
+      border-radius:8px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      display:none;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .suggestions button{
+      display:block;
+      width:100%;
+      text-align:left;
+      padding:10px 12px;
+      border:none;
+      background:transparent;
+      cursor:pointer;
+      font-size:14px;
+    }
+    .suggestions button:hover{ background:#f3f3f3; }
+
+    .bottom-card{
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      z-index: 9998;
+      background: var(--card-bg);
+      border-radius: 14px 14px 0 0;
+      box-shadow: var(--shadow);
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items:center;
+    }
+    .info{
+      padding-left: 8px;
+    }
+    .info h4{ margin:0 0 6px 0; font-size:18px; }
+    .info p{ margin:0; color:#444; font-size:14px; }
+    .order-btn{
+      background: var(--green);
+      color: white;
+      padding: 12px 18px;
+      border-radius:10px;
+      cursor:pointer;
+      font-weight:700;
+      border:none;
+      min-width:150px;
+      box-shadow: 0 6px 14px rgba(0,170,19,0.18);
+    }
+
+    .small{
+      font-size:13px; color:#666; margin-top:6px;
+    }
+
+    /* responsive */
+    @media (max-width:520px){
+      .search-box{ width: calc(100% - 36px); max-width: none; left:18px; right:18px; }
+      .suggestions{ width: calc(100% - 36px); left:18px; }
+      .bottom-card{ grid-template-columns: 1fr; gap:8px; padding:12px; }
+      .order-btn{ width:100%; min-width:unset; }
+    }
+
+  </style>
+</head>
+<body>
+
+  <div id="map"></div>
+
+  <!-- search -->
+  <div class="search-box">
+    <input id="searchInput" placeholder="Cari alamat / kota (contoh: Jalan Sudirman)" />
+    <button id="searchBtn" title="Cari">🔎</button>
+  </div>
+  <div class="suggestions" id="suggestions"></div>
+
+  <!-- loc button -->
+  <div class="loc-btn" id="locBtn" title="Pusatkan lokasi">📍</div>
+
+  <!-- bottom card -->
+  <div class="bottom-card" id="bottomCard">
+    <div class="info">
+      <h4 id="pickupLabel">Titik jemput: (mencari lokasi...)</h4>
+      <p id="etaText">Jarak: - • Estimasi: -</p>
+      <div class="small">Geser pin biru untuk mengatur titik jemput.</div>
+    </div> <br>
+    <a href="index.html" class="order-btn">← Kembali</a>
+    <div>
+      <button class="order-btn" id="orderBtn">Pesan GoDrive</button>
+    </div>
+  </div>
+
+  <!-- Leaflet -->
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+  <script>
+    // ---------- UTIL ----------
+    function haversineDistance([lat1,lon1],[lat2,lon2]){
+      const toRad = v => v * Math.PI/180;
+      const R = 6371; // km
+      const dLat = toRad(lat2-lat1);
+      const dLon = toRad(lon2-lon1);
+      const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1))*Math.cos(toRad(lat2)) * Math.sin(dLon/2)**2;
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+      return R * c; // km
+    }
+
+    // price estimator (simple): base + per km
+    function estimatePrice(km){
+      const base = 40; // rupiah
+      const perKm = 100; // per km
+      const price = Math.round(base + perKm * km);
+      return price;
+    }
+
+    // ---------- MAP SETUP ----------
+    const map = L.map('map', {
+      zoomControl: true,
+      dragging: true
+    });
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 20,
+      minZoom: 2,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    let userLatLng = null;
+    let pickupMarker = null;
+    let driverMarkers = [];
+    let drivers = []; // driver data: {id,lat,lng,marker,active}
+
+    // icons
+    const userIcon = L.icon({
+      iconUrl: 'https://cdn.jsdelivr.net/gh/pointhi/leaflet-color-markers@master/img/marker-icon-blue.png',
+      iconSize: [25,41], iconAnchor:[12,41], popupAnchor:[1,-34]
+    });
+    const driverIcon = L.icon({
+      iconUrl: 'https://cdn.jsdelivr.net/gh/pointhi/leaflet-color-markers@master/img/marker-icon-red.png',
+      iconSize: [25,41], iconAnchor:[12,41], popupAnchor:[1,-34]
+    });
+    const pickupIcon = L.icon({
+      iconUrl: 'https://cdn.jsdelivr.net/gh/pointhi/leaflet-color-markers@master/img/marker-icon-violet.png',
+      iconSize: [25,41], iconAnchor:[12,41], popupAnchor:[1,-34]
+    });
+
+    // ---------- LOCATE USER ----------
+    function onLocationFound(lat, lon){
+      userLatLng = [lat, lon];
+      map.setView(userLatLng, 18);
+
+      // if pickupMarker not created -> create draggable pickup marker at user location
+      if(!pickupMarker){
+        pickupMarker = L.marker(userLatLng, { draggable: true, icon: pickupIcon }).addTo(map);
+        pickupMarker.bindPopup("Titik jemput (seret untuk ubah)").openPopup();
+
+        // update UI when dragged
+        pickupMarker.on('dragend', () => {
+          updatePickupInfo();
+        });
+      } else {
+        pickupMarker.setLatLng(userLatLng);
+      }
+
+      // update pickup info & generate nearby drivers only once
+      updatePickupInfo();
+      if(drivers.length === 0) generateNearbyDrivers(6);
+    }
+
+    function locateUser(){
+      if(!navigator.geolocation){
+        alert("GPS tidak tersedia di perangkat ini.");
+        // fallback: Jakarta
+        onLocationFound(-6.200000,106.816666);
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition((pos) => {
+        onLocationFound(pos.coords.latitude, pos.coords.longitude);
+      }, (err) => {
+        console.error(err);
+        alert("Gagal dapatkan lokasi. Menampilkan Jakarta sebagai fallback.");
+        onLocationFound(-6.200000,106.816666);
+      }, {
+        enableHighAccuracy: true,
+        timeout: 7000,
+        maximumAge: 0
+      });
+    }
+
+    // ---------- UPDATE PICKUP INFO ----------
+    function updatePickupInfo(){
+      if(!pickupMarker) return;
+      const latlng = pickupMarker.getLatLng();
+      const lat = latlng.lat.toFixed(6);
+      const lon = latlng.lng.toFixed(6);
+      document.getElementById('pickupLabel').textContent = `Titik jemput: ${lat}, ${lon}`;
+
+      // compute nearest driver distance maybe simulate distance to center? For estimate, we compute distance from pickup to center of map dest = pickup (we don't have dest)
+      // We'll compute distance between user and pickup (same when set) -> 0. Instead we estimate average nearby driver distance:
+      const nearestDriver = getNearestDriver(latlng.lat, latlng.lng);
+      const distKm = nearestDriver ? haversineDistance([latlng.lat,latlng.lng], [nearestDriver.lat, nearestDriver.lng]) : 0;
+      const estKm = Math.max(0.3, distKm); // minimal distance threshold
+      const price = estimatePrice(estKm);
+      document.getElementById('etaText').textContent = `Driver terdekat ≈ ${ (estKm).toFixed(2) } km • Estimasi biaya: Rp ${price.toLocaleString()}`;
+    }
+
+    // ---------- NEARBY DRIVERS SIMULATION ----------
+    function randomPointNear([lat, lon], radiusMeters){
+      // random point within radiusMeters
+      const r = radiusMeters/111000; // approx degrees
+      const u = Math.random();
+      const v = Math.random();
+      const w = r * Math.sqrt(u);
+      const t = 2 * Math.PI * v;
+      const x = w * Math.cos(t);
+      const y = w * Math.sin(t);
+      // adjust for longitude shrink
+      const newLat = lat + x;
+      const newLon = lon + y / Math.cos(lat * Math.PI/180);
+      return [newLat, newLon];
+    }
+
+    function generateNearbyDrivers(count = 5){
+      if(!userLatLng) return;
+      for(let i=0;i<count;i++){
+        const [dlat,dlon] = randomPointNear(userLatLng, 700 + Math.random()*500); // 700-1200m
+        const id = 'drv_'+Date.now()+'_'+i;
+        const marker = L.marker([dlat,dlon], { icon: driverIcon }).addTo(map);
+        marker.bindPopup('Driver tersedia');
+        drivers.push({ id, lat:dlat, lng:dlon, marker, active:false });
+      }
+      updatePickupInfo();
+    }
+
+    function getNearestDriver(lat, lon){
+      if(drivers.length === 0) return null;
+      let best = null; let bestD = Infinity;
+      for(const d of drivers){
+        const dist = haversineDistance([lat,lon], [d.lat,d.lng]);
+        if(dist < bestD){ bestD = dist; best = d; }
+      }
+      return best;
+    }
+
+    // animate driver to pickup: move marker smoothly towards target
+    function animateDriverTo(driver, targetLatLng){
+      driver.active = true;
+      const steps = 200; // more steps = smoother
+      let step = 0;
+      const startLat = driver.lat;
+      const startLng = driver.lng;
+      const deltaLat = (targetLatLng.lat - startLat) / steps;
+      const deltaLng = (targetLatLng.lng - startLng) / steps;
+
+      const intervalId = setInterval(() => {
+        step++;
+        const newLat = startLat + deltaLat * step;
+        const newLng = startLng + deltaLng * step;
+        driver.marker.setLatLng([newLat,newLng]);
+        // update internal
+        driver.lat = newLat; driver.lng = newLng;
+
+        // if close enough or finished
+        const remain = haversineDistance([newLat,newLng],[targetLatLng.lat,targetLatLng.lng]);
+        if(remain < 0.03 || step >= steps){ // 30 meters threshold
+          clearInterval(intervalId);
+          driver.marker.bindPopup('Driver tiba').openPopup();
+          driver.active = false;
+        }
+      }, 40); // every 40ms -> ~8s with 200 steps
+    }
+
+    // ---------- ORDER HANDLER ----------
+    document.getElementById('orderBtn').addEventListener('click', () => {
+      if(!pickupMarker){
+        alert('Tentukan titik jemput terlebih dahulu.');
+        return;
+      }
+      const target = pickupMarker.getLatLng();
+      // choose nearest available driver
+      const drv = getNearestDriver(target.lat, target.lng);
+      if(!drv){
+        alert('Tidak ada driver tersedia saat ini.');
+        return;
+      }
+      // animate the driver to pickup
+      animateDriverTo(drv, target);
+      alert('Pesanan diteruskan ke driver terdekat. Tunggu konfirmasi.');
+      updatePickupInfo();
+    });
+
+    // ---------- SEARCH (Nominatim) ----------
+    const searchInput = document.getElementById('searchInput');
+    const suggestionsEl = document.getElementById('suggestions');
+
+    async function searchPlace(q){
+      if(!q) return [];
+      const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&addressdetails=1&limit=6`;
+      try{
+        const res = await fetch(url, { headers: { 'Accept-Language':'id' }});
+        const data = await res.json();
+        return data;
+      }catch(e){
+        console.error(e);
+        return [];
+      }
+    }
+
+    let searchTimer = null;
+    searchInput.addEventListener('input', (e) => {
+      const v = e.target.value.trim();
+      if(searchTimer) clearTimeout(searchTimer);
+      if(!v){
+        suggestionsEl.style.display='none';
+        suggestionsEl.innerHTML='';
+        return;
+      }
+      searchTimer = setTimeout(async () => {
+        const results = await searchPlace(v);
+        suggestionsEl.innerHTML = '';
+        if(results.length === 0){
+          suggestionsEl.style.display='none';
+          return;
+        }
+        for(const r of results){
+          const btn = document.createElement('button');
+          btn.textContent = r.display_name;
+          btn.addEventListener('click', () => {
+            // set map view and move pickup marker to this result
+            const lat = parseFloat(r.lat);
+            const lon = parseFloat(r.lon);
+            map.setView([lat, lon], 18);
+            if(!pickupMarker){
+              pickupMarker = L.marker([lat,lon], { draggable:true, icon: pickupIcon }).addTo(map);
+              pickupMarker.on('dragend', updatePickupInfo);
+            } else {
+              pickupMarker.setLatLng([lat,lon]);
+            }
+            updatePickupInfo();
+            suggestionsEl.style.display='none';
+            suggestionsEl.innerHTML='';
+            searchInput.value = r.display_name;
+          });
+          suggestionsEl.appendChild(btn);
+        }
+        suggestionsEl.style.display='block';
+      }, 350);
+    });
+
+    // hide suggestions if click outside
+    document.addEventListener('click', (e) => {
+      if(!e.target.closest('.search-box') && !e.target.closest('.suggestions')){
+        suggestionsEl.style.display='none';
+      }
+    });
+
+    // ---------- LOCATE BUTTON ----------
+    document.getElementById('locBtn').addEventListener('click', () => {
+      locateUser();
+    });
+
+    // initial locate on load
+    locateUser();
+
+    // ensure pickup info updated when map moved (optional)
+    map.on('moveend', () => {
+      updatePickupInfo();
+    });
+
+  </script>
+</body>
+</html>

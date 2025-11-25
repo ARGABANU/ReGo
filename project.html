@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReGo Project</title>
+
+  <style>
+    /* ---------------------------------------------------
+        BASIC GLOBAL STYLE
+    --------------------------------------------------- */
+    body {
+      font-family: "Poppins", Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #edf6f0;
+      color: #2d3a32;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 950px;
+      margin: auto;
+      padding: 20px;
+      position: relative;
+      z-index: 2;
+    }
+
+    h1 {
+      text-align: center;
+      color: #244e3b;
+      margin-bottom: 30px;
+      letter-spacing: 1px;
+    }
+
+    /* ---------------------------------------------------
+        PARALLAX NATURE BACKGROUND
+    --------------------------------------------------- */
+    .parallax {
+      background-image: url("https://images.unsplash.com/photo-1501785888041-af3ef285b470");
+      height: 300px;
+      background-attachment: fixed;
+      background-size: cover;
+      background-position: center;
+      border-bottom: 3px solid #2d3a32;
+      filter: brightness(80%);
+    }
+
+    /* ---------------------------------------------------
+        FLOATING LEAVES ANIMATION (AESTHETIC)
+    --------------------------------------------------- */
+    .leaf {
+      position: fixed;
+      top: -50px;
+      width: 40px;
+      opacity: 0.5;
+      animation: fall linear infinite;
+      z-index: 1;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-50px) rotate(0deg); }
+      100% { transform: translateY(120vh) rotate(360deg); }
+    }
+
+    /* ---------------------------------------------------
+        CARD STYLE
+    --------------------------------------------------- */
+    .section,
+    .long-text {
+      background: #ffffff;
+      padding: 25px;
+      border-radius: 14px;
+      margin-top: 30px;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.1);
+      border: 1px solid #dfeee6;
+      transition: 0.3s;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    .section:hover,
+    .long-text:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 25px rgba(0,0,0,0.18);
+    }
+
+    /* ---------------------------------------------------
+        SCROLL REVEAL ANIMATION
+    --------------------------------------------------- */
+    .reveal {
+      opacity: 1 !important;
+      transform: translateY(0) !important;
+      transition: all 0.8s ease;
+    }
+
+    /* ---------------------------------------------------
+        SECTION LAYOUT
+    --------------------------------------------------- */
+    .section {
+      display: flex;
+      gap: 25px;
+      align-items: center;
+    }
+
+    .section img {
+      width: 300px;
+      border-radius: 14px;
+      object-fit: cover;
+      transition: 0.3s;
+    }
+
+    .section img:hover {
+      transform: scale(1.05);
+    }
+
+    .text {
+      flex: 1;
+      font-size: 16px;
+    }
+
+    .text h2 {
+      text-align: center;
+      color: #2b5c46;
+      margin-top: 0;
+    }
+
+    /* ---------------------------------------------------
+        BUTTON STYLE
+    --------------------------------------------------- */
+    .lobby-btn {
+      display: block;
+      width: 190px;
+      margin: 40px auto;
+      padding: 12px 20px;
+      text-align: center;
+      background: #2b5c46;
+      color: white;
+      text-decoration: none;
+      border-radius: 10px;
+      font-weight: bold;
+      transition: 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lobby-btn:hover {
+      background: #1f4a37;
+      transform: scale(1.05);
+    }
+
+    /* Ripple effect */
+    .lobby-btn:active {
+      transform: scale(0.97);
+    }
+
+  </style>
+</head>
+
+<body>
+
+
+  <!-- FLOATING LEAVES - Versi baru (pasti muncul) -->
+<img src="mobil.png" class="leaf" style="left:5%; animation-duration:7s;">
+<img src="apa.png" class="leaf" style="left:20%; animation-duration:9s;">
+<img src="apa1.png" class="leaf" style="left:40%; animation-duration:8s;">
+<img src="mobil.png" class="leaf" style="left:60%; animation-duration:11s;">
+<img src="apa1.png" class="leaf" style="left:80%; animation-duration:10s;">
+<img src="apa.png" class="leaf" style="left:92%; animation-duration:13s;">
+
+
+  <!-- PARALLAX -->
+  <div class="parallax"></div>
+
+  <div class="container">
+    <h1 class="reveal">Proyek Kami</h1>
+
+    <div class="section">
+      <div class="text">
+        <h2>Kenapa Harus ReGo?</h2>
+        <p>
+          Kami membuat inovasi ReGo untuk menjawab keresahan masyarakat mengenai kemacetan yang terjadi di berbagai wilayah, serta meningkatnya jumlah sampah plastik di lingkungan sekitar.
+          Salah satu penyebab kemacetan adalah perilaku transportasi umum seperti angkot yang sering berhenti sembarangan sambil menunggu penumpang.
+        </p>
+      </div>
+
+      <img src="ReGo.jpg" alt="ReGo">
+    </div>
+
+    <div class="long-text">
+      <p>
+        Di Indonesia, masalah kemacetan dan sampah masih menjadi persoalan yang sangat memprihatinkan. Banyak masyarakat belum memiliki kesadaran tinggi terhadap kebersihan lingkungan, sehingga sampah plastik mudah ditemukan berserakan. Kemacetan lalu lintas juga banyak disebabkan oleh perilaku pengendara, khususnya transportasi umum seperti angkot yang berhenti sembarangan dan membuat arus lalu lintas tersendat.
+      </p>
+
+      <p>
+        Setelah berdiskusi, kami memutuskan untuk membuat layanan berbasis website atau aplikasi bernama <b>ReGo</b>. 
+        ReGo berfokus pada penataan ulang sistem transportasi umum agar lebih tertib dan tidak memicu kemacetan.  
+        Selain itu, ReGo menyediakan fitur <b>bank sampah</b> untuk mengurangi jumlah sampah plastik di lingkungan sekitar. 
+        Sampah yang disetorkan masyarakat akan dikonversi menjadi <b>kredit</b> yang dapat digunakan untuk membayar layanan transportasi tersebut.
+      </p>
+
+      <p>
+        Tujuan utama ReGo adalah menciptakan sistem transportasi yang lebih rapi, efisien, dan ramah lingkungan sekaligus membantu menangani meningkatnya produksi sampah plastik di Indonesia.
+      </p>
+    </div>
+
+    <a class="lobby-btn reveal" href="index.html">Kembali ke Lobby</a>
+
+  </div>
+
+  <!-- SCROLL REVEAL SCRIPT -->
+  <script>
+    function revealOnScroll() {
+      document.querySelectorAll(".section, .long-text, h1, .lobby-btn").forEach(el => {
+        let pos = el.getBoundingClientRect().top;
+        let windowHeight = window.innerHeight - 50;
+
+        if (pos < windowHeight) {
+          el.classList.add("reveal");
+        }
+      });
+    }
+
+    window.addEventListener("scroll", revealOnScroll);
+    window.onload = revealOnScroll;
+  </script>
+
+</body>
+</html>

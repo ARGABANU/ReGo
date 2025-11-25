@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>ReGo Lobby</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", sans-serif;
+      background: black;
+      color: white;
+    }
+
+    .navbar {
+      position: fixed;
+      top: 0;
+      z-index: 999;
+      width: 100%;
+      padding: 49px 240px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: top .4s;
+    }
+
+    .nav-menu {
+      list-style: none;
+      display: flex;
+      gap: 40px;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-menu a {
+      color: white;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 18px;
+      transition: 0.27s;
+    }
+
+    .nav-menu a:hover {
+      color: #7fff63;
+      text-shadow: 0 0 8px rgba(127,255,99,1);
+    }
+
+    .active {
+      color: #7fff63 !important;
+      text-shadow: 0 0 10px rgba(127,255,99,1);
+    }
+
+    .top-image {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .rego-bg {
+      width: 100vw; 
+      height: 100vh; 
+      background: url('gambar2.png') no-repeat center center;
+      background-size: cover;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .rego-wrapper {
+      width: 420px;
+      max-width: 95%;
+      padding: 20px;
+      text-align: center;
+      font-family: "Poppins", sans-serif;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      color: #fff;
+    }
+
+    .title {
+      font-size: 42px;
+      font-weight: 900;
+      margin-bottom: 15px;
+    }
+
+    .title span {
+      color: #00ff7b;
+    }
+
+    .credit-box {
+      background: #0f8f47;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+      margin-bottom: 20px;
+    }
+
+    .credit-title {
+      font-size: 22px;
+      opacity: 0.9;
+    }
+
+    .credit-value {
+      font-size: 38px;
+      font-weight: 800;
+      margin-top: 5px;
+      color: #d8ffd8;
+    }
+
+    .middle-section {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      border-radius: 14px;
+      font-weight: 700;
+      background: #12c95e;
+      color: white;
+      transition: 0.25s;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.25);
+    }
+
+    .scan-btn { 
+      flex: 2; 
+      padding: 22px 0; 
+      font-size: 20px; 
+    }
+
+    .godrive-btn { 
+      flex: 1; 
+      padding: 26px 0; 
+      font-size: 20px; 
+      line-height: 1.1; 
+    }
+
+    button:hover { 
+      background: #1de56f; 
+    }
+
+    .bottom-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+    }
+
+    .leave-btn, .profile-btn {
+      flex: 1;
+      padding: 15px 0;
+      font-size: 17px;
+    }
+
+    @media (max-width: 500px) {
+      .middle-section { flex-direction: column; }
+      .bottom-buttons { flex-direction: column; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav class="navbar">
+    <ul class="nav-menu">
+      <li><a href="index.html" class="active">HOME</a></li>
+      <li><a href="project.html">PROJECT</a></li>
+      <li><a href="about.html">ABOUT</a></li>
+      <li><a href="https://argabanu.github.io/demo-web/">CONTACT</a></li>
+    </ul>
+  </nav>
+
+  <img src="gambar.png" class="top-image">
+
+  <div class="rego-bg">
+    <div class="rego-wrapper">
+      <br><br><br>
+      <div class="credit-box">
+        <div class="credit-title">Kredit Anda</div>
+        <div class="credit-value" id="credit">0</div>
+      </div>
+
+      <div class="middle-section">
+        <button class="scan-btn" onclick="window.location.href='scan.html'">Scan Sampah</button>
+        <button class="godrive-btn"  onclick="window.location.href='godrive.html'">Go<br>Dri<br>ve</button>
+      </div>
+ 
+      <div class="bottom-buttons">
+        <button onclick="logout()" class="leave-btn">Keluar</button>
+        <button class="profile-btn" onclick="window.location.href='profile.html'">Profile Anda</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Ambil user dari localStorage
+    const user = JSON.parse(localStorage.getItem("user"));
+    if (user) {
+      // Pastikan ada field kredit, default 0
+      document.getElementById("credit").textContent = user.kredit ?? 0;
+    } else {
+      window.location.href = "login.html";
+    }
+
+    function logout() {
+      localStorage.removeItem("user");
+      window.location.href = "login.html";
+    }
+  </script>
+
+  <script>
+    let lastScroll = 0;
+    const navbar = document.querySelector(".navbar");
+
+    window.addEventListener("scroll", () => {
+      let current = window.pageYOffset;
+      if (current > lastScroll) {
+        navbar.style.top = "-120px";
+      } else {
+        navbar.style.top = "0";
+      }
+      lastScroll = current;
+    });
+  </script>
+
+</body>
+</html>
